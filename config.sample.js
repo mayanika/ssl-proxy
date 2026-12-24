@@ -12,6 +12,9 @@ module.exports = {
     base_url    : 'localhost',
     log_requests: true,
 
+    // true opens the projects to other devices of the network, for example to a phone
+    allow_network: false,
+
     // The page with the hosts lines and the certificate commands. localhost opens it before the hosts file is ready
     panel_domains: ['ssl-proxy.local', 'localhost'],
 

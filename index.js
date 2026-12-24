@@ -47,6 +47,10 @@ function getTarget(protocol, info) {
     return `${protocol}://${info.host_destination || config.base_url}:${info.port_destination}`;
 }
 
+function isLocalAddress(address) {
+    return address === '::1' || /^(::ffff:)?127\./.test(address);
+}
+
 function refuseUpgrade(socket, status) {
     socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`, () => socket.destroy());
 }
@@ -178,6 +182,14 @@ ports.forEach((port) => {
             console.error(`SSL proxy error`, error);
             process.exit(1);
         });
+
+    // An ordinary user can open port 443 only on all the interfaces of macOS, so the network is refused here
+    server.on('connection', (socket) => {
+        if (config.allow_network || isLocalAddress(socket.remoteAddress)) return;
+
+        console.log(`Refused a connection from ${socket.remoteAddress}, allow_network in config.js is off`);
+        socket.destroy();
+    });
 
     server.on('upgrade', function (req, socket, head) {
         req.start_time = Date.now();
