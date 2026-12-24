@@ -42,7 +42,7 @@ function renderPanel() {
 </head>
 <body>
 <h1>SSL proxy</h1>
-<p>Домени тут беруться з <code>config.js</code>. Після зміни конфігу перезапустіть проксі й повторіть обидва кроки.</p>
+<p>Домени тут беруться з <code>config.js</code>. Після зміни конфігу перезапустіть проксі й повторіть кроки 1 і 2.</p>
 
 <h2>1. Файл hosts</h2>
 <p>Відкрийте файл:</p>
@@ -57,9 +57,10 @@ ${getSnippet('brew install mkcert')}
 ${getSnippet(`cd "${__dirname}" && npm run cert`)}
 <p>Перезапустіть проксі, він підхопить новий сертифікат сам. Діє сертифікат близько 2 років і 3 місяців, раніше його треба оновити лише після додавання домену.</p>
 
-<h2>3. Node-сервіси</h2>
-<p>Node не бере сертифікати із системи. Сервісам, які ходять на ці домени по HTTPS, задайте перед запуском:</p>
-${getSnippet('export NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"')}
+<h2>3. Node-сервіси, один раз на весь Mac</h2>
+<p>Node не бере сертифікати із системи. Ця команда додає локальний CA в <code>~/.zprofile</code>, і йому довірятимуть усі Node-сервіси, окремо в кожному нічого прописувати не треба:</p>
+${getSnippet(`echo "export NODE_EXTRA_CA_CERTS=\\"$(mkcert -CAROOT)/rootCA.pem\\"" >> ~/.zprofile`)}
+<p>Перезапустіть термінал та IDE, а потім самі сервіси. Після оновлення сертифіката повторювати це не треба.</p>
 
 <script>
     document.querySelectorAll('.snippet').forEach((snippet) => {
