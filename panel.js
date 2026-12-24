@@ -34,9 +34,9 @@ function renderPanel() {
     h1 { font-size: 26px; }
     h2 { margin-top: 40px; font-size: 20px; }
     code, pre { font: 14px/1.6 ui-monospace, Menlo, monospace; }
-    .snippet { position: relative; margin: 8px 0 20px; }
-    pre { margin: 0; padding: 14px 120px 14px 16px; overflow-x: auto; background: var(--code); border: 1px solid var(--line); border-radius: 8px; tab-size: 8; }
-    button { position: absolute; top: 9px; right: 9px; padding: 5px 12px; font: inherit; font-size: 13px; color: inherit; background: light-dark(#fff, #2a2e35); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .snippet { display: flex; align-items: flex-start; margin: 8px 0 20px; background: var(--code); border: 1px solid var(--line); border-radius: 8px; }
+    pre { flex: 1; min-width: 0; margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 8; }
+    button { flex: none; margin: 9px; padding: 5px 12px; font: inherit; font-size: 13px; color: inherit; background: light-dark(#fff, #2a2e35); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
     button:hover { border-color: currentColor; }
 </style>
 </head>
@@ -58,9 +58,11 @@ ${getSnippet(`cd "${__dirname}" && npm run cert`)}
 <p>Перезапустіть проксі, він підхопить новий сертифікат сам. Діє сертифікат близько 2 років і 3 місяців, раніше його треба оновити лише після додавання домену.</p>
 
 <h2>3. Node-сервіси, один раз на весь Mac</h2>
-<p>Node не бере сертифікати із системи. Ця команда додає локальний CA в <code>~/.zprofile</code>, і йому довірятимуть усі Node-сервіси, окремо в кожному нічого прописувати не треба:</p>
-${getSnippet(`echo "export NODE_EXTRA_CA_CERTS=\\"$(mkcert -CAROOT)/rootCA.pem\\"" >> ~/.zprofile`)}
-<p>Перезапустіть термінал та IDE, а потім самі сервіси. Після оновлення сертифіката повторювати це не треба.</p>
+<p>Node не бере сертифікати із системи. Ця команда додає локальний CA в <code>~/.zprofile</code> одразу для всіх Node-сервісів, окремо в кожному нічого прописувати не треба. Запускати її повторно безпечно:</p>
+${getSnippet(`grep -qs NODE_EXTRA_CA_CERTS ~/.zprofile || echo "export NODE_EXTRA_CA_CERTS=\\"$(mkcert -CAROOT)/rootCA.pem\\"" >> ~/.zprofile; source ~/.zprofile`)}
+<p>Уже запущені сервіси цього не побачать, їх треба перезапустити: з цієї ж або нової вкладки термінала. Якщо запускаєте з IDE, спершу закрийте її повністю через <code>⌘Q</code>.</p>
+<p>Помилка <code>UNABLE_TO_VERIFY_LEAF_SIGNATURE</code> означає, що сервіс запущено без цієї змінної. Перевірте її там, звідки він запускається, має бути шлях до <code>rootCA.pem</code>:</p>
+${getSnippet('echo $NODE_EXTRA_CA_CERTS')}
 
 <script>
     document.querySelectorAll('.snippet').forEach((snippet) => {
